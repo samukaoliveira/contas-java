@@ -1,0 +1,113 @@
+# Contas Java
+
+Aplicação de controle financeiro em Java 25 e Spring Boot 3. Inclui interface web, API REST, persistência H2 ou PostgreSQL e migrações Flyway. A versão segue as decisões registradas em [decisoes_contas.json](decisoes_contas.json), detalhadas em [docs/decisoes.md](docs/decisoes.md).
+
+## Executar
+
+Instale JDK 25 e Maven 3.6.3 ou superior.
+
+```bash
+mvn test
+mvn spring-boot:run
+```
+
+Abra http://127.0.0.1:8080. O token de desenvolvimento é `dev-local-change-me`. Antes de usar dados reais, configure um token próprio.
+
+```bash
+export CONTAS_API_TOKEN='substitua-por-um-token-longo-e-aleatorio'
+mvn clean package
+java -jar target/contas-java-0.1.0.jar
+```
+
+No PowerShell, use `$env:CONTAS_API_TOKEN="seu-token"`. O banco H2 local fica em `./data/contas.mv.db`. Faça backup com a aplicação parada.
+
+Para PostgreSQL, configure as variáveis e ative o perfil.
+
+```bash
+export CONTAS_DB_URL='jdbc:postgresql://localhost:5432/contas'
+export CONTAS_DB_USER='contas'
+export CONTAS_DB_PASSWORD='sua-senha'
+java -jar target/contas-java-0.1.0.jar --spring.profiles.active=postgres
+```
+
+Use um banco dedicado. Os testes automatizados usam H2. A validação em um servidor PostgreSQL permanece necessária antes da implantação.
+
+## Recursos
+
+- Contas com saldo inicial, inclusão no saldo geral, ajuste por lançamento e arquivamento com saldo zero.
+- Receitas e despesas, categorias e subcategorias, observações e comprovantes de até 5 MB.
+- Lançamentos únicos, parcelados e recorrentes com periodicidade diária, semanal, mensal ou anual.
+- Parcelamento pelo valor total, com os centavos restantes na primeira parcela.
+- Transferências vinculadas entre contas, inclusive recorrentes e parceladas.
+- Cartões, ciclos de fatura, créditos, pagamentos parciais por conta, estorno e transferência de saldo com juros informados.
+- Consulta e filtros por período, operações em massa, relatórios por categoria, saldos por período e limites mensais.
+- Histórico de alterações e espaços financeiros com acesso por token.
+
+## Regras de cálculo
+
+Valores são positivos e têm duas casas decimais. A natureza determina entrada ou saída. Uma compra no cartão usa a data da compra na competência e a data do pagamento da fatura no caixa. A data de fechamento inclui a compra feita no próprio dia. Dias inexistentes são ajustados ao último dia do mês.
+
+Séries fixas são expandidas conforme os períodos consultados. A data original ancora cada ocorrência. A edição de uma ocorrência preserva as datas das demais. Lançamentos liquidados exigem reversão da liquidação antes de edição ou exclusão. Faturas com pagamentos ou saldo transferido exigem reversão antes de alterar suas compras.
+
+Juros do saldo transferido são informados em reais. A transferência é idempotente. Um pagamento não pode exceder o saldo em aberto. O saldo da conta inclui lançamentos liquidados, inclusive futuros. Para limites por categoria, compras de cartão são consideradas pagas quando a fatura está integralmente paga.
+
+## API
+
+Todas as rotas `/api/**` exigem o cabeçalho `Authorization: Bearer <token>`. A interface usa valores em reais. A API `/api/v2` usa campos monetários inteiros com sufixo `Cents`.
+
+| Rotas | Operações |
+| --- | --- |
+| `/api/accounts`, `/api/categories`, `/api/cards` | Cadastro, consulta e edição |
+| `/api/accounts/{id}/adjust` | Ajuste de saldo |
+| `/api/entries` | Consulta paginada e criação |
+| `/api/entries/{id}` | Edição e exclusão com escopo ATUAL, FUTUROS ou TODOS |
+| `/api/entries/bulk`, `/api/entries/{id}/duplicate` | Operações em massa e duplicação |
+| `/api/transfers` | Criar transferência |
+| `/api/invoices` | Listar faturas por mês ou ano |
+| `/api/invoices/{id}/payments`, `/api/invoices/{id}/carry` | Pagar ou transferir saldo |
+| `/api/reports/categories`, `/api/reports/period`, `/api/balances` | Relatórios e saldos |
+| `/api/budgets/{month}`, `/api/budgets/copy` | Limites mensais e cópia |
+| `/api/entries/{id}/attachments` | Comprovantes |
+| `/api/audit`, `/api/me` | Histórico e identidade |
+| `/health` | Saúde básica sem autenticação |
+
+Exemplo de lançamento em centavos
+
+```bash
+curl -X POST http://127.0.0.1:8080/api/v2/entries \
+  -H "Authorization: Bearer $CONTAS_API_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"description":"Compra","date":"2026-12-05","amountCents":10000,"kind":"DESPESA","repetition":"PARCELADO","count":3}'
+```
+
+A API de ocorrências está em `/api/v2/series/{group}/occurrences`, com `from`, `to`, `page` e `size`. A API de saldos aceita agrupamento DIA, SEMANA, MES ou ANO. O cadastro de conta aceita CHECKING, SAVINGS, OTHER e CREDIT_CARD.
+
+## Espaços financeiros
+
+O espaço padrão é `local`. Para outros espaços, configure `CONTAS_SPACES` com uma lista JSON. Cada espaço usa um banco próprio do mesmo tipo do banco local. Os membros são definidos na configuração do servidor.
+
+```json
+[
+  {
+    "id": "familia",
+    "url": "jdbc:h2:file:./data/familia;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE",
+    "username": "sa",
+    "password": "substitua",
+    "members": [
+      {"user":"ana","token":"substitua-por-token-exclusivo"}
+    ]
+  }
+]
+```
+
+O cliente pode selecionar um espaço autorizado pelo cabeçalho `X-Contas-Space`. Guarde tokens e senhas em um gerenciador de segredos. Para acesso pela rede, configure HTTPS em um proxy confiável e substitua o token padrão. O servidor escuta apenas em `127.0.0.1` por padrão.
+
+## Recursos fora do escopo
+
+As decisões excluem tags, importação OFX, Open Finance, alertas e integração como cliente da API Organizze. A rota `/api/external-entries` aceita lançamentos de cartão com referência externa para mover ou ocultar dados fornecidos por outro sistema. Ela não estabelece conexão bancária.
+
+A aplicação não importa automaticamente o banco Django. Antes de migrar dados reais, faça backup e reconcilie saldos, faturas e parcelas. A API própria segue as regras selecionadas e não promete compatibilidade integral de protocolo com o Organizze.
+
+## Atualização Android
+
+Para disponibilizar um APK privado, configure `CONTAS_APK_PATH`, `CONTAS_VERSION_CODE` e `CONTAS_VERSION_NAME`. Os endpoints autenticados são `/api/app-update` e `/api/app-update/apk`.
