@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "decisions": {
+    "RN-001": {
+      "decision": "Manter"
+    },
+    "RN-002": {
+      "decision": "Manter"
+    },
+    "RN-003": {
+      "decision": "Manter"
+    },
+    "RN-004": {
+      "decision": "Implementar"
+    },
+    "RN-005": {
+      "decision": "Implementar"
+    },
+    "RN-006": {
+      "decision": "Implementar"
+    },
+    "RN-007": {
+      "decision": "Implementar"
+    },
+    "RN-008": {
+      "decision": "Não fazer"
+    },
+    "RN-009": {
+      "decision": "Implementar"
+    },
+    "RN-010": {
+      "decision": "Implementar"
+    },
+    "RN-011": {
+      "decision": "Implementar"
+    },
+    "RN-012": {
+      "decision": "Manter"
+    },
+    "RN-013": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-014": {
+      "decision": "Implementar"
+    },
+    "RN-015": {
+      "decision": "Implementar"
+    },
+    "RN-016": {
+      "decision": "Implementar"
+    },
+    "RN-017": {
+      "decision": "Implementar"
+    },
+    "RN-018": {
+      "decision": "Implementar"
+    },
+    "RN-019": {
+      "decision": "Implementar"
+    },
+    "RN-020": {
+      "decision": "Implementar"
+    },
+    "RN-021": {
+      "decision": "Implementar"
+    },
+    "RN-022": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-023": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-024": {
+      "decision": "Implementar"
+    },
+    "RN-025": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-026": {
+      "decision": "Implementar"
+    },
+    "RN-027": {
+      "decision": "Implementar"
+    },
+    "RN-028": {
+      "decision": "Implementar"
+    },
+    "RN-029": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-030": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-031": {
+      "decision": "Implementar"
+    },
+    "RN-032": {
+      "decision": "Implementar"
+    },
+    "RN-033": {
+      "decision": "Implementar"
+    },
+    "RN-034": {
+      "decision": "Implementar"
+    },
+    "RN-035": {
+      "decision": "Implementar"
+    },
+    "RN-036": {
+      "decision": "Implementar"
+    },
+    "RN-037": {
+      "decision": "Implementar"
+    },
+    "RN-038": {
+      "decision": "Implementar"
+    },
+    "RN-039": {
+      "decision": "Implementar"
+    },
+    "RN-040": {
+      "decision": "Implementar"
+    },
+    "RN-041": {
+      "decision": "Implementar"
+    },
+    "RN-042": {
+      "decision": "Implementar"
+    },
+    "RN-043": {
+      "decision": "Manter"
+    },
+    "RN-044": {
+      "decision": "Implementar"
+    },
+    "RN-045": {
+      "decision": "Implementar"
+    },
+    "RN-046": {
+      "decision": "Implementar"
+    },
+    "RN-047": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-048": {
+      "decision": "Manter"
+    },
+    "RN-049": {
+      "decision": "Implementar"
+    },
+    "RN-050": {
+      "decision": "Manter"
+    },
+    "RN-051": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-052": {
+      "decision": "Implementar"
+    },
+    "RN-053": {
+      "decision": "Manter"
+    },
+    "RN-054": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-055": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-056": {
+      "decision": "Implementar"
+    },
+    "RN-057": {
+      "decision": "Implementar"
+    },
+    "RN-058": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-059": {
+      "decision": "Implementar"
+    },
+    "RN-060": {
+      "decision": "Implementar"
+    },
+    "RN-061": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-062": {
+      "decision": "Implementar"
+    },
+    "RN-063": {
+      "decision": "Implementar"
+    },
+    "RN-064": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-065": {
+      "decision": "Implementar"
+    },
+    "RN-066": {
+      "decision": "Implementar"
+    },
+    "RN-067": {
+      "decision": "Implementar"
+    },
+    "RN-068": {
+      "decision": "Implementar"
+    },
+    "RN-069": {
+      "decision": "Implementar"
+    },
+    "RN-070": {
+      "decision": "Manter"
+    },
+    "RN-071": {
+      "decision": "Implementar"
+    },
+    "RN-072": {
+      "decision": "Implementar"
+    },
+    "RN-073": {
+      "decision": "Implementar"
+    },
+    "RN-074": {
+      "decision": "Implementar"
+    },
+    "RN-075": {
+      "decision": "Implementar"
+    },
+    "RN-076": {
+      "decision": "Implementar"
+    },
+    "RN-077": {
+      "decision": "Implementar"
+    },
+    "RN-078": {
+      "decision": "Implementar"
+    },
+    "RN-079": {
+      "decision": "Implementar"
+    },
+    "RN-080": {
+      "decision": "Implementar"
+    },
+    "RN-081": {
+      "decision": "Implementar"
+    },
+    "RN-082": {
+      "decision": "Implementar"
+    },
+    "RN-083": {
+      "decision": "Não fazer"
+    },
+    "RN-084": {
+      "decision": "Não fazer"
+    },
+    "RN-085": {
+      "decision": "Não fazer"
+    },
+    "RN-086": {
+      "decision": "Não fazer"
+    },
+    "RN-087": {
+      "decision": "Não fazer"
+    },
+    "RN-088": {
+      "decision": "Não fazer"
+    },
+    "RN-089": {
+      "decision": "Não fazer"
+    },
+    "RN-090": {
+      "decision": "Não fazer"
+    },
+    "RN-091": {
+      "decision": "Não fazer"
+    },
+    "RN-092": {
+      "decision": "Não fazer"
+    },
+    "RN-093": {
+      "decision": "Implementar"
+    },
+    "RN-094": {
+      "decision": "Implementar"
+    },
+    "RN-095": {
+      "decision": "Não fazer"
+    },
+    "RN-096": {
+      "decision": "Não fazer"
+    },
+    "RN-097": {
+      "decision": "Implementar"
+    },
+    "RN-098": {
+      "decision": "Não fazer"
+    },
+    "RN-099": {
+      "decision": "Implementar"
+    },
+    "RN-100": {
+      "decision": "Não fazer"
+    },
+    "RN-101": {
+      "decision": "Não fazer"
+    },
+    "RN-102": {
+      "decision": "Não fazer"
+    },
+    "RN-103": {
+      "decision": "Não fazer"
+    },
+    "RN-104": {
+      "decision": "Implementar"
+    },
+    "RN-105": {
+      "decision": "Manter"
+    },
+    "RN-106": {
+      "decision": "Implementar"
+    },
+    "RN-107": {
+      "decision": "Manter"
+    },
+    "RN-108": {
+      "decision": "Manter"
+    },
+    "RN-109": {
+      "decision": "Implementar"
+    },
+    "RN-110": {
+      "decision": "Ajustar ao Organizze"
+    },
+    "RN-111": {
+      "decision": "Não fazer"
+    },
+    "RN-112": {
+      "decision": "Implementar"
+    },
+    "RN-113": {
+      "decision": "Implementar"
+    },
+    "RN-114": {
+      "decision": "Implementar"
+    },
+    "RN-115": {
+      "decision": "Implementar"
+    },
+    "RN-116": {
+      "decision": "Não fazer"
+    },
+    "RN-117": {
+      "decision": "Implementar"
+    },
+    "RN-118": {
+      "decision": "Implementar"
+    },
+    "RN-119": {
+      "decision": "Implementar"
+    }
+  }
+}
