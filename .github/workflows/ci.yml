@@ -29,11 +29,15 @@ jobs:
 
       - name: Run tests and package application
         shell: bash
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           log_file="$(mktemp)"
           for attempt in 1 2 3 4 5; do
             set +e
-            mvn -U --batch-mode --no-transfer-progress clean verify 2>&1 | tee "$log_file"
+            mvn -U --batch-mode --no-transfer-progress clean verify sonar:sonar \
+              -Dsonar.projectKey=samukaoliveira_contas-java_AaKGsyTnudUFaR-b7Clz \
+              -Dsonar.host.url=https://sonar.samukaoliveira.com.br 2>&1 | tee "$log_file"
             status=${PIPESTATUS[0]}
             set -e
 
@@ -58,18 +62,6 @@ jobs:
       - name: Debug test reports
         if: always()
         run: ls -lah target/surefire-reports || true
-
-      - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@v5
-        continue-on-error: true
-        with:
-          args: >-
-            -Dsonar.projectKey=contas-java
-            -Dsonar.sources=src/main/java
-            -Dsonar.java.binaries=target/classes
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
 
       - name: Resolve Docker image tag
         id: image
