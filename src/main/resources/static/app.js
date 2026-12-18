@@ -4,27 +4,46 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dateBR=d=>d?d.split('-').reverse().join('/'):'';
-let token='',space='',cards=[],accounts=[],categories=[],dashboard=null,submitAction=null;
+let space='',csrfToken=null,cards=[],accounts=[],categories=[],dashboard=null,submitAction=null;
 $('month').value=today().slice(0,7);
 function msg(s=''){$('message').textContent=s}
+async function loadCsrf(){
+ if(csrfToken)return csrfToken;
+ const r=await fetch('/api/auth/csrf',{credentials:'same-origin'});
+ if(!r.ok)throw Error('Não foi possível iniciar a autenticação.');
+ csrfToken=await r.json();return csrfToken;
+}
+async function authHeaders(method='GET',body){
+ const headers={...(space?{'X-Contas-Space':space}:{})};
+ if(body!==undefined)headers['Content-Type']='application/json';
+ if(!['GET','HEAD','OPTIONS','TRACE'].includes(method.toUpperCase())){
+  const csrf=await loadCsrf();headers[csrf.headerName]=csrf.token;
+ }
+ return headers;
+}
 async function api(path,method='GET',body){
- const r=await fetch('/api'+path,{method,headers:{Authorization:'Bearer '+token,...(space?{'X-Contas-Space':space}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
- if(r.status===401){signOut();throw Error('Token inválido.')}
- if(!r.ok){let detail=await r.json().catch(()=>({}));throw Error(detail.message+(detail.fields?' '+detail.fields.join(', '):'')||'Erro '+r.status)}
+ const r=await fetch('/api'+path,{method,headers:await authHeaders(method,body),credentials:'same-origin',...(body!==undefined?{body:JSON.stringify(body)}:{})});
+ if(r.status===401)throw Error('Sessão expirada. Entre novamente.');
+ if(!r.ok){let detail=await r.json().catch(()=>({}));throw Error((detail.message||detail.detail||'Erro '+r.status)+(detail.fields?' '+detail.fields.join(', '):''))}
  return r.status===204?null:r.json();
 }
-function signOut(){token='';space='';$('space').hidden=true;$('space').innerHTML='';$('token').value='';$('login').hidden=false;$('workspace').hidden=true;$('logout').hidden=true}
+function signOut(){space='';csrfToken=null;$('space').hidden=true;$('space').innerHTML='';$('username').value='';$('password').value='';$('login').hidden=false;$('workspace').hidden=true;$('logout').hidden=true}
 async function guarded(fn){try{msg();await fn()}catch(e){msg(e.message)}}
 async function refresh(){
  [cards,accounts,categories,dashboard]=await Promise.all([api('/cards'),api('/accounts'),api('/categories'),api('/dashboard?month='+encodeURIComponent($('month').value))]);
  $('login').hidden=true;$('workspace').hidden=false;$('logout').hidden=false;render();
 }
-$('login').onsubmit=e=>{e.preventDefault();token=$('token').value;guarded(async()=>{
+$('login').onsubmit=e=>{e.preventDefault();guarded(async()=>{
+ const csrf=await loadCsrf();
+ const login=await fetch('/api/auth/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json',[csrf.headerName]:csrf.token},body:JSON.stringify({username:$('username').value.trim(),password:$('password').value})});
+ if(!login.ok){const detail=await login.json().catch(()=>({}));throw Error(detail.message||detail.detail||'Usuário ou senha inválidos.')}
+ csrfToken=null;await loadCsrf();
  const me=await api('/me');space=me.space;$('space').innerHTML=me.spaces.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
  $('space').value=space;$('space').hidden=me.spaces.length<2;await refresh();
 })};
 $('space').onchange=()=>{space=$('space').value;guarded(refresh)};
-$('logout').onclick=()=>{signOut();msg()};
+$('logout').onclick=()=>guarded(async()=>{await api('/auth/logout','POST');csrfToken=null;signOut();await loadCsrf();msg()});
+(async()=>{try{const me=await api('/me');space=me.space;$('space').innerHTML=me.spaces.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');$('space').value=space;$('space').hidden=me.spaces.length<2;await refresh()}catch(_){}})();
 function button(label,action,id,extra=''){return '<button type="button" class="small" data-action="'+action+'" data-id="'+id+'" '+extra+'>'+label+'</button>'}
 function render(){
  const d=dashboard;

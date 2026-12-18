@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contas</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+<script src="/ledger.js" defer></script>
+</head>
+<body><main>
+<header><h1>Contas</h1><div class="actions"><select id="space" aria-label="Espaço" hidden></select><button id="logout" hidden>Sair</button></div></header>
+<form id="login"><h2>Acessar</h2><label>Usuário <input id="username" type="text" required autocomplete="username"></label><label>Senha <input id="password" type="password" required autocomplete="current-password"></label><button>Entrar</button></form>
+<div id="message" role="status"></div>
+<section id="workspace" hidden>
+<nav id="tabs">
+<button data-tab="home">Visão mensal</button><button data-tab="ledger">Contas e categorias</button>
+<button data-tab="search">Lançamentos</button><button data-tab="reports">Relatórios</button>
+<button data-tab="budgets">Limites</button><button data-tab="history">Histórico</button>
+</nav>
+<section id="home" class="tab">
+<nav><button id="prev">Anterior</button><input id="month" type="month" aria-label="Mês"><button id="next">Próximo</button><button id="newEntry">Novo lançamento</button><button id="newCard">Novo cartão</button><button id="newTransfer">Transferência</button></nav>
+<section id="summary" class="summary"></section>
+<h2>Faturas</h2><div id="invoices"></div>
+<h2>Lançamentos</h2><div id="entries"></div>
+<h2>Cartões</h2><div id="cards"></div>
+</section>
+<section id="ledger" class="tab" hidden>
+<h2>Contas financeiras</h2><button id="newAccount">Nova conta</button><div id="accounts"></div>
+<h2>Categorias</h2><button id="newCategory">Nova categoria</button><div id="categories"></div>
+</section>
+<section id="search" class="tab" hidden>
+<h2>Consultar lançamentos</h2>
+<form id="searchForm" class="panel">
+<div class="grid" id="searchFields"></div>
+<button>Consultar</button>
+</form>
+<div class="actions"><button id="bulkPaid">Liquidar selecionados</button><button id="bulkDelete">Excluir selecionados</button></div>
+<div id="searchResults"></div><div class="actions"><button id="searchPrev">Anterior</button><span id="pageInfo"></span><button id="searchNext">Próxima</button></div>
+</section>
+<section id="reports" class="tab" hidden>
+<h2>Relatórios</h2><form id="reportForm" class="panel"><div class="grid" id="reportFields"></div><button>Gerar relatório</button></form>
+<div id="reportResults"></div><h2>Faturas por período</h2><button id="listInvoices">Consultar ano selecionado</button><div id="invoiceList"></div>
+</section>
+<section id="budgets" class="tab" hidden>
+<h2>Limites por categoria</h2><div class="actions"><button id="newBudget">Definir limite</button><button id="copyBudgets">Copiar mês anterior</button>
+<label><input id="showPending" type="checkbox"> Incluir pendentes na previsão</label></div><div id="budgetResults"></div>
+</section>
+<section id="history" class="tab" hidden>
+<h2>Histórico de alterações</h2><div id="auditResults"></div><div class="actions"><button id="auditNext">Mais registros</button></div>
+<h2>Movimentações</h2><button id="clearMovements" class="danger">Excluir movimentações</button>
+</section>
+</section>
+<dialog id="dialog"><form id="editor"><h2 id="dialogTitle"></h2><div id="fields"></div><footer><button type="button" id="cancel">Fechar</button><button id="save">Salvar</button></footer></form></dialog>
+</main></body></html>

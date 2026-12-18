@@ -55,13 +55,12 @@ async function attachmentsForm(id){
  '<label>Adicionar arquivo até 5 MB<input type="file" name="file" required></label>';
  modal('Comprovantes',html,async f=>{
   const data=new FormData();data.append('file',f.get('file'));
-  const r=await fetch('/api/entries/'+id+'/attachments',{method:'POST',headers:authHeaders(),body:data});
+  const r=await fetch('/api/entries/'+id+'/attachments',{method:'POST',headers:await authHeaders('POST'),credentials:'same-origin',body:data});
   if(!r.ok)throw Error('Falha ao enviar o arquivo.');
  },'Enviar');
 }
-function authHeaders(){return {Authorization:'Bearer '+token,...(space?{'X-Contas-Space':space}:{})}}
 async function downloadFile(id){
- const r=await fetch('/api/attachments/'+id,{headers:authHeaders()});if(!r.ok)throw Error('Falha ao baixar.');
+ const r=await fetch('/api/attachments/'+id,{headers:await authHeaders('GET'),credentials:'same-origin'});if(!r.ok)throw Error('Falha ao baixar.');
  const blob=await r.blob(), url=URL.createObjectURL(blob), a=document.createElement('a');
  a.href=url;const h=r.headers.get('Content-Disposition')||'';
  const m=h.match(/filename\*=UTF-8''([^;]+)/i)||h.match(/filename="?([^";]+)"?/i);

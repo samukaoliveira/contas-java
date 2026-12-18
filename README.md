@@ -11,15 +11,17 @@ mvn test
 mvn spring-boot:run
 ```
 
-Abra http://127.0.0.1:8080. O token de desenvolvimento é `dev-local-change-me`. Antes de usar dados reais, configure um token próprio.
+Abra http://127.0.0.1:8080. Por padrão, o usuário web é `admin` e a senha é `123456`; esses valores correspondem a `contas.username=${CONTAS_USERNAME:admin}` e `contas.password=${CONTAS_PASSWORD:123456}`. O token de desenvolvimento para o app mobile é `dev-local-change-me`. Configure suas próprias credenciais antes de usar dados reais. O backend precisa ser reiniciado após alterações nessas configurações.
 
 ```bash
 export CONTAS_API_TOKEN='substitua-por-um-token-longo-e-aleatorio'
+export CONTAS_USERNAME='seu-usuario'
+export CONTAS_PASSWORD='uma-senha-forte'
 mvn clean package
 java -jar target/contas-java-0.1.0.jar
 ```
 
-No PowerShell, use `$env:CONTAS_API_TOKEN="seu-token"`. O banco H2 local fica em `./data/contas.mv.db`. Faça backup com a aplicação parada.
+No PowerShell, configure `CONTAS_API_TOKEN`, `CONTAS_USERNAME` e `CONTAS_PASSWORD` como variáveis de ambiente. O token mantém a autenticação do app mobile; o navegador usa usuário e senha numa sessão Spring. O banco H2 local fica em `./data/contas.mv.db`. Faça backup com a aplicação parada.
 
 Para PostgreSQL, configure as variáveis e ative o perfil.
 
@@ -41,7 +43,7 @@ Use um banco dedicado. Os testes automatizados usam H2. A validação em um serv
 - Transferências vinculadas entre contas, inclusive recorrentes e parceladas.
 - Cartões, ciclos de fatura, créditos, pagamentos parciais por conta, estorno e transferência de saldo com juros informados.
 - Consulta e filtros por período, operações em massa, relatórios por categoria, saldos por período e limites mensais.
-- Histórico de alterações e espaços financeiros com acesso por token.
+- Histórico de alterações e espaços financeiros com sessão Spring para a web e token Bearer para o app mobile.
 
 ## Regras de cálculo
 
@@ -53,7 +55,7 @@ Juros do saldo transferido são informados em reais. A transferência é idempot
 
 ## API
 
-Todas as rotas `/api/**` exigem o cabeçalho `Authorization: Bearer <token>`. A interface usa valores em reais. A API `/api/v2` usa campos monetários inteiros com sufixo `Cents`.
+O front-end web entra com usuário e senha em `/api/auth/login` e mantém a autenticação numa sessão Spring. A rota `/api/auth/csrf` fornece o token CSRF necessário às operações do navegador. Clientes mobile continuam usando `Authorization: Bearer <token>`; essas requisições não criam sessão e ficam isentas de CSRF. A interface usa valores em reais. A API `/api/v2` usa campos monetários inteiros com sufixo `Cents`.
 
 | Rotas | Operações |
 | --- | --- |
@@ -69,6 +71,7 @@ Todas as rotas `/api/**` exigem o cabeçalho `Authorization: Bearer <token>`. A 
 | `/api/budgets/{month}`, `/api/budgets/copy` | Limites mensais e cópia |
 | `/api/entries/{id}/attachments` | Comprovantes |
 | `/api/audit`, `/api/me` | Histórico e identidade |
+| `/api/auth/csrf`, `/api/auth/login`, `/api/auth/logout` | CSRF e sessão do navegador |
 | `/health` | Saúde básica sem autenticação |
 
 Exemplo de lançamento em centavos
@@ -84,7 +87,7 @@ A API de ocorrências está em `/api/v2/series/{group}/occurrences`, com `from`,
 
 ## Espaços financeiros
 
-O espaço padrão é `local`. Para outros espaços, configure `CONTAS_SPACES` com uma lista JSON. Cada espaço usa um banco próprio do mesmo tipo do banco local. Os membros são definidos na configuração do servidor.
+O espaço padrão é `local`. Para outros espaços, configure `CONTAS_SPACES` com uma lista JSON. Cada espaço usa um banco próprio do mesmo tipo do banco local. Os membros são definidos na configuração do servidor e podem receber uma senha para o navegador e/ou um token para o app mobile.
 
 ```json
 [
@@ -94,13 +97,13 @@ O espaço padrão é `local`. Para outros espaços, configure `CONTAS_SPACES` co
     "username": "sa",
     "password": "substitua",
     "members": [
-      {"user":"ana","token":"substitua-por-token-exclusivo"}
+      {"user":"ana","password":"senha-da-ana","token":"token-mobile-da-ana"}
     ]
   }
 ]
 ```
 
-O cliente pode selecionar um espaço autorizado pelo cabeçalho `X-Contas-Space`. Guarde tokens e senhas em um gerenciador de segredos. Para acesso pela rede, configure HTTPS em um proxy confiável e substitua o token padrão. O servidor escuta apenas em `127.0.0.1` por padrão.
+O cliente pode selecionar um espaço autorizado pelo cabeçalho `X-Contas-Space`. Quando o mesmo usuário tem senha em mais de um espaço, use a mesma senha nesses membros; a conta terá acesso a todos eles. Guarde tokens e senhas em um gerenciador de segredos. Para acesso pela rede, configure HTTPS em um proxy confiável e substitua as credenciais padrão. O servidor escuta apenas em `127.0.0.1` por padrão.
 
 ## Recursos fora do escopo
 

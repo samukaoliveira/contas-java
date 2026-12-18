@@ -1,0 +1,12 @@
+.git
+.github
+.tool-versions
+data
+target/*-sources.jar
+target/*-javadoc.jar
+target/classes
+target/test-classes
+target/surefire-reports
+target/failsafe-reports
+target/generated-sources
+target/generated-test-sources
