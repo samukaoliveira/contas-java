@@ -70,15 +70,26 @@ function searchFields(){
  $('searchFields').innerHTML=field('De','from','date',monthStart(),'required')+field('Até','to','date',monthEnd(),'required')+
  field('Descrição','query','text','')+select('Natureza','kind',[['','Todas'],['RECEITA','Receita'],['DESPESA','Despesa']],'')+
  select('Situação','paid',[['','Todas'],['true','Liquidado'],['false','Pendente']],'')+
- select('Conta','accountId',optionList(accountList()),'')+select('Cartão','cardId',optionList(cardList()),'')+
  select('Categoria','categoryId',optionList(categoryList()),'');
 }
+function resetSearch(){
+ searchData=null;searchPage=0;
+ $('filters').open=false;$('search').hidden=true;$('entries').hidden=false;
+ $('searchResults').innerHTML='';
+}
+$('filters').ontoggle=()=>{if($('filters').open)searchFields();else resetSearch()};
 async function searchEntries(){
  const f=new FormData($('searchForm')), p=new URLSearchParams();
  for(const [k,v] of f)if(v)p.set(k,v);p.set('page',searchPage);p.set('size',50);
- searchData=await api('/entries?'+p);
+ p.set('excludeCards','true');
+ if(selectedAccountId)p.set('accountId',selectedAccountId);
+ const account=selectedAccountId, month=$('month').value;
+ const result=await api('/entries?'+p);
+ if(!$('filters').open || account!==selectedAccountId || month!==$('month').value)return;
+ searchData=result;
+ $('search').hidden=false;$('entries').hidden=true;
  $('searchResults').innerHTML='<article><div class="scroll"><table><thead><tr><th>Marcar</th><th>Data</th><th>Descrição</th><th>Valor</th><th>Ações</th></tr></thead><tbody>'+
- searchData.items.map(e=>'<tr><td><input type="checkbox" data-select-entry="'+e.id+'" '+(e.transferId?'disabled':'')+'></td><td>'+dateBR(e.date)+'</td><td>'+esc(e.description)+'</td><td>'+money(e.amount)+'</td><td>'+
+ searchData.items.filter(e=>!e.cardId).map(e=>'<tr><td><input type="checkbox" data-select-entry="'+e.id+'" '+(e.transferId?'disabled':'')+'></td><td>'+dateBR(e.date)+'</td><td>'+entryDescription(e)+'</td><td>'+money(e.amount)+'</td><td>'+
  ledgerButton('Editar','editSearch',e.id)+ledgerButton('Duplicar','duplicate',e.id)+ledgerButton('Anexos','attachments',e.id)+'</td></tr>').join('')+'</tbody></table></div></article>';
  $('pageInfo').textContent='Página '+(searchPage+1)+' · '+searchData.total+' registros';
  $('searchPrev').disabled=searchPage===0;$('searchNext').disabled=(searchPage+1)*50>=searchData.total;
@@ -90,7 +101,7 @@ function bulk(deleteEntries){
  const ids=[...document.querySelectorAll('[data-select-entry]:checked')].map(x=>Number(x.dataset.selectEntry));
  if(!ids.length)return msg('Selecione lançamentos.');
  if(!confirm(deleteEntries?'Excluir os lançamentos selecionados?':'Liquidar os lançamentos selecionados?'))return;
- guarded(async()=>{await api('/entries/bulk','POST',{ids,delete:deleteEntries,paid:deleteEntries?null:true,settledOn:today()});await refresh();await searchEntries()});
+ guarded(async()=>{await api('/entries/bulk','POST',{ids,delete:deleteEntries,paid:deleteEntries?null:true,settledOn:today()});await refresh()});
 }
 $('bulkPaid').onclick=()=>bulk(false);$('bulkDelete').onclick=()=>bulk(true);
 function reportFields(){
@@ -152,7 +163,10 @@ async function tab(name){
  activeTab=name;document.querySelectorAll('.tab').forEach(x=>x.hidden=x.id!==name);
  document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-current',String(x.dataset.tab===name)));
  if(name==='ledger')drawLedger();
- if(name==='search'){searchPage=0;searchFields();await searchEntries()}
+ if(name!=='home')resetSearch();
+ $('period').hidden=name!=='home' && name!=='cardInvoice';
+ $('newTransfer').hidden=name==='cardInvoice';
+ if(name==='cardInvoice')renderInvoice();
  if(name==='reports')reportFields();
  if(name==='budgets')await showBudgets();
  if(name==='history')await showHistory(true);
@@ -178,13 +192,12 @@ document.addEventListener('click',ev=>{
   if(action==='download')return downloadFile(id);
   if(action==='removeFile'){if(confirm('Excluir comprovante?')){await api('/attachments/'+id,'DELETE');$('dialog').close();await refresh()}return}
   if(action==='editSearch'){const e=searchData.items.find(e=>e.id===id);return e.transferId?transferActions(e):entryForm(e)}
-  if(action==='duplicate'){await api('/entries/'+id+'/duplicate','POST');await refresh();await searchEntries();return}
+  if(action==='duplicate'){await api('/entries/'+id+'/duplicate','POST');await refresh();return}
   if(action==='deleteBudget'){await api('/budgets/'+$('month').value+'/'+id,'DELETE');await showBudgets();return}
   if(action==='invoiceDetail'){
    const i=await api('/invoices/'+id);
-   return modal('Fatura '+i.month,'<p>Total '+money(i.total)+' · Pago '+money(i.paid)+' · Em aberto '+money(i.outstanding)+'</p>'+
-    i.entries.map(e=>'<p>'+esc(e.description)+' · '+money(e.amount)+'</p>').join('')+
-    i.payments.map(p=>'<p>'+dateBR(p.date)+' · '+money(p.amount)+' '+button('Reverter','deletePayment',p.id)+'</p>').join(''),null);
+   $('month').value=i.month;invoiceCardId=i.cardId;
+   await refresh();await tab('cardInvoice');
   }
  });
 });

@@ -74,9 +74,10 @@ public class CentsController {
     @GetMapping("/entries") public Object entries(@RequestParam(required=false) LocalDate from,@RequestParam(required=false) LocalDate to,
         @RequestParam(required=false) Kind kind,@RequestParam(required=false) Boolean paid,@RequestParam(required=false) Long accountId,
         @RequestParam(required=false) Long cardId,@RequestParam(required=false) Long categoryId,@RequestParam(required=false) String query,
-        @RequestParam(required=false) String group,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="100") int size) {
+        @RequestParam(required=false) String group,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="100") int size,
+        @RequestParam(defaultValue="false") boolean excludeCards) {
         YearMonth month=YearMonth.now();
-        return cents(ledger.listEntries(from==null?month.atDay(1):from,to==null?month.atEndOfMonth():to,kind,paid,accountId,cardId,categoryId,query,group,page,size));
+        return cents(ledger.listEntries(from==null?month.atDay(1):from,to==null?month.atEndOfMonth():to,kind,paid,accountId,cardId,categoryId,query,group,page,size,excludeCards));
     }
     @PostMapping("/entries") @ResponseStatus(HttpStatus.CREATED) public Object createEntry(@Valid @RequestBody EntryCents in) { return cents(finance.createEntry(in.input())); }
     @PutMapping("/entries/{id}") public Object editEntry(@PathVariable Long id,@RequestParam(defaultValue="ATUAL") Scope scope,@Valid @RequestBody EditCents in) { return cents(finance.updateEntry(id,in.input(),scope)); }
@@ -84,7 +85,7 @@ public class CentsController {
     @GetMapping("/series/{group}/occurrences") public Object occurrences(@PathVariable String group,@RequestParam(required=false) LocalDate from,
         @RequestParam(required=false) LocalDate to,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="100") int size) {
         YearMonth month=YearMonth.now();
-        return cents(ledger.listEntries(from==null?month.atDay(1):from,to==null?month.atEndOfMonth():to,null,null,null,null,null,null,group,page,size));
+        return cents(ledger.listEntries(from==null?month.atDay(1):from,to==null?month.atEndOfMonth():to,null,null,null,null,null,null,group,page,size,false));
     }
     @GetMapping("/invoices") public Object invoices(@RequestParam(required=false) Long cardId,@RequestParam(required=false) String from,@RequestParam(required=false) String to) {
         int year=Year.now().getValue();

@@ -162,10 +162,11 @@ public class LedgerService {
             && (query==null || query.isBlank() || e.description.toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT)));
     }
     @Transactional public PageView<EntryView> listEntries(LocalDate from,LocalDate to,Kind kind,Boolean paid,
-        Long accountId,Long cardId,Long categoryId,String query,String group,int page,int size) {
+        Long accountId,Long cardId,Long categoryId,String query,String group,int page,int size,boolean excludeCards) {
         if (from.isAfter(to) || page<0 || size<1 || size>500) throw new IllegalArgumentException("Período ou paginação inválidos.");
         finance.ensureSeries(YearMonth.from(to));
         List<Entry> found=entries.findAll().stream().filter(e->!e.date.isBefore(from) && !e.date.isAfter(to))
+            .filter(e->!excludeCards || e.invoice==null)
             .filter(filter(kind,paid,accountId,cardId,categoryId,query)).filter(e->group==null || e.groupId.equals(group))
             .sorted(Comparator.comparing((Entry e)->e.date).thenComparing(e->e.id)).toList();
         return new PageView<>(found.stream().skip((long)page*size).limit(size).map(this::view).toList(),page,size,found.size());

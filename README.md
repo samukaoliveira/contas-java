@@ -36,6 +36,8 @@ Use um banco dedicado. Os testes automatizados usam H2. A validação em um serv
 
 ## Recursos
 
+Em **Lançamentos**, o resumo geral acompanha as movimentações da primeira conta corrente ativa e uma linha por cartão com o total da fatura. O seletor permite trocar de conta ou consultar todas. Sem conta corrente ativa, a página mostra todas por padrão. Use **Fatura** para ver as compras, os créditos e os pagamentos do cartão na competência escolhida.
+
 - Contas com saldo inicial, inclusão no saldo geral, ajuste por lançamento e arquivamento com saldo zero.
 - Receitas e despesas, categorias e subcategorias, observações e comprovantes de até 5 MB.
 - Lançamentos únicos, parcelados e recorrentes com periodicidade diária, semanal, mensal ou anual.
@@ -49,7 +51,7 @@ Use um banco dedicado. Os testes automatizados usam H2. A validação em um serv
 
 Valores são positivos e têm duas casas decimais. A natureza determina entrada ou saída. Uma compra no cartão usa a data da compra na competência e a data do pagamento da fatura no caixa. A data de fechamento inclui a compra feita no próprio dia. Dias inexistentes são ajustados ao último dia do mês.
 
-Séries fixas são expandidas conforme os períodos consultados. A data original ancora cada ocorrência. A edição de uma ocorrência preserva as datas das demais. Lançamentos liquidados exigem reversão da liquidação antes de edição ou exclusão. Faturas com pagamentos ou saldo transferido exigem reversão antes de alterar suas compras.
+Séries fixas são expandidas conforme os períodos consultados. A data original ancora cada ocorrência. No cartão, uma série fixa mensal avança uma fatura por mês, mesmo quando fevereiro encurta o ciclo. A edição de uma ocorrência preserva as datas das demais. Lançamentos liquidados exigem reversão da liquidação antes de edição ou exclusão. Faturas com pagamentos ou saldo transferido exigem reversão antes de alterar suas compras.
 
 Juros do saldo transferido são informados em reais. A transferência é idempotente. Um pagamento não pode exceder o saldo em aberto. O saldo da conta inclui lançamentos liquidados, inclusive futuros. Para limites por categoria, compras de cartão são consideradas pagas quando a fatura está integralmente paga.
 
@@ -61,7 +63,7 @@ O front-end web entra com usuário e senha em `/api/auth/login` e mantém a aute
 | --- | --- |
 | `/api/accounts`, `/api/categories`, `/api/cards` | Cadastro, consulta e edição |
 | `/api/accounts/{id}/adjust` | Ajuste de saldo |
-| `/api/entries` | Consulta paginada e criação |
+| `/api/entries` | Consulta paginada e criação. Na consulta, `excludeCards=true` exclui as compras de cartão antes da paginação. |
 | `/api/entries/{id}` | Edição e exclusão com escopo ATUAL, FUTUROS ou TODOS |
 | `/api/entries/bulk`, `/api/entries/{id}/duplicate` | Operações em massa e duplicação |
 | `/api/transfers` | Criar transferência |

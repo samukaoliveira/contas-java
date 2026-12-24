@@ -51,9 +51,10 @@ public class LedgerController {
         @RequestParam(required=false) Boolean paid,@RequestParam(required=false) Long accountId,
         @RequestParam(required=false) Long cardId,@RequestParam(required=false) Long categoryId,
         @RequestParam(required=false) String query,@RequestParam(required=false) String group,
-        @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="100") int size) {
+        @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="100") int size,
+        @RequestParam(defaultValue="false") boolean excludeCards) {
         YearMonth now=YearMonth.now();
-        return ledger.listEntries(from==null?now.atDay(1):from,to==null?now.atEndOfMonth():to,kind,paid,accountId,cardId,categoryId,query,group,page,size);
+        return ledger.listEntries(from==null?now.atDay(1):from,to==null?now.atEndOfMonth():to,kind,paid,accountId,cardId,categoryId,query,group,page,size,excludeCards);
     }
     @PostMapping("/entries/{id}/duplicate") @ResponseStatus(HttpStatus.CREATED)
     public EntryView duplicate(@PathVariable Long id,@RequestParam(required=false) LocalDate date) { return ledger.duplicate(id,date); }

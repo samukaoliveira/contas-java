@@ -73,6 +73,46 @@ class FinanceIntegrationTest {
         service.dashboard(YearMonth.of(2027,1));
         assertEquals(n,entries.count());
     }
+    @Test void monthlyAccountEntriesKeepTheirOriginalDayAfterFebruary() {
+        Long account=ledger.saveAccount(null,new AccountInput("Principal",AccountType.CHECKING,m("0.00"),true,false)).id();
+        for (int year : new int[]{2024,2025}) {
+            for (int day=29;day<=31;day++) {
+                var first=service.createEntry(new EntryInput("Mensal",LocalDate.of(year,1,day),m("10.00"),Kind.DESPESA,
+                    false,null,null,Repetition.FIXO,null,account,null,null)).getFirst();
+                var feb=YearMonth.of(year,2);
+                var march=service.dashboard(feb.plusMonths(1)).entries().stream()
+                    .filter(e->first.groupId().equals(e.groupId())).toList();
+                assertEquals(1,march.size());
+                assertEquals(LocalDate.of(year,3,day),march.getFirst().date());
+                var february=service.dashboard(feb).entries().stream().filter(e->first.groupId().equals(e.groupId())).toList();
+                assertEquals(1,february.size());
+                assertEquals(feb.atEndOfMonth(),february.getFirst().date());
+                assertEquals(2,february.getFirst().sequence());
+            }
+        }
+    }
+    @Test void monthlyCardEntryStaysInConsecutiveInvoicesWhenFebruaryShortensTheCycle() {
+        Long card=service.createCard(new CardInput("Cartão",m("5000.00"),29,31,false)).id();
+        service.createEntry(input(card,Repetition.FIXO,null,LocalDate.of(2025,1,29)));
+        service.createEntry(input(card,Repetition.FIXO,null,LocalDate.of(2025,1,31)));
+        var march=service.dashboard(YearMonth.of(2025,3));
+        var february=service.dashboard(YearMonth.of(2025,2));
+        assertEquals(1,february.invoices().size());
+        assertEquals(LocalDate.of(2025,2,28),february.invoices().getFirst().dueDate());
+        assertEquals(m("200.00"),february.invoices().getFirst().total());
+        assertEquals(m("200.00"),march.invoices().getFirst().total());
+        assertEquals(LocalDate.of(2025,2,28),march.entries().getFirst().date());
+        assertEquals(LocalDate.of(2025,3,29),march.entries().getLast().date());
+    }
+    @Test void accountSearchExcludesCardPurchasesBeforePagination() throws Exception {
+        Long card=service.createCard(card()).id();
+        service.createEntry(input(card,Repetition.UNICO,null,LocalDate.of(2025,2,1)));
+        var accountEntry=service.createEntry(input(null,Repetition.UNICO,null,LocalDate.of(2025,2,2))).getFirst();
+        mvc.perform(get("/api/entries").header("Authorization","Bearer test-token")
+            .param("from","2025-02-01").param("to","2025-02-28").param("excludeCards","true").param("size","1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+            .andExpect(jsonPath("$.items[0].id").value(accountEntry.id()));
+    }
     @Test void installmentUsesTotalAndProtectsSettledEntries() {
         var es=service.createEntry(input(null,Repetition.PARCELADO,3,LocalDate.of(2026,12,31)));
         assertEquals(m("33.34"),es.getFirst().amount());

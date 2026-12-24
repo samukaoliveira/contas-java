@@ -156,7 +156,14 @@ public class FinanceService {
                 Entry e=new Entry(); e.description=s.description; e.amount=s.amount; e.kind=s.kind; e.date=d;
                 e.repetition=Repetition.FIXO; e.frequency=s.frequency; e.groupId=s.id; e.sequenceNo=n; e.totalCount=0;
                 e.account=s.account; e.category=s.category; e.notes=s.notes;
-                if (s.card!=null) { e.invoice=forPurchase(s.card,d); editable(e.invoice); }
+                if (s.card!=null) {
+                    // Uma data ajustada para fevereiro pode cair do outro lado do fechamento.
+                    // A série mensal avança uma fatura por mês, mesmo nesse caso.
+                    e.invoice=s.frequency==Frequency.MENSAL
+                        ? getOrCreate(s.card,BillingCalendar.invoiceMonth(s.startDate,s.card.closingDay,s.card.dueDay).plusMonths(n-1))
+                        : forPurchase(s.card,d);
+                    editable(e.invoice);
+                }
                 if (s.transferGroup!=null) e.transferId=s.transferGroup+":"+n;
                 if (s.externalReference!=null) e.externalReference=s.externalReference+":"+n;
                 entries.save(e); s.nextSequence++; series.save(s);

@@ -14,29 +14,36 @@
 <div id="message" role="status"></div>
 <section id="workspace" hidden>
 <nav id="tabs">
-<button data-tab="home">Visão mensal</button><button data-tab="ledger">Contas e categorias</button>
-<button data-tab="search">Lançamentos</button><button data-tab="reports">Relatórios</button>
+<button data-tab="home" aria-current="true">Lançamentos</button><button data-tab="ledger">Contas e categorias</button>
+<button data-tab="cardList">Cartões</button><button data-tab="reports">Relatórios</button>
 <button data-tab="budgets">Limites</button><button data-tab="history">Histórico</button>
 </nav>
+<nav id="period"><button id="prev">Anterior</button><input id="month" type="month" aria-label="Mês"><button id="next">Próximo</button><button id="newEntry">Novo lançamento</button><button id="newTransfer">Transferência</button></nav>
 <section id="home" class="tab">
-<nav><button id="prev">Anterior</button><input id="month" type="month" aria-label="Mês"><button id="next">Próximo</button><button id="newEntry">Novo lançamento</button><button id="newCard">Novo cartão</button><button id="newTransfer">Transferência</button></nav>
 <section id="summary" class="summary"></section>
-<h2>Faturas</h2><div id="invoices"></div>
-<h2>Lançamentos</h2><div id="entries"></div>
-<h2>Cartões</h2><div id="cards"></div>
-</section>
-<section id="ledger" class="tab" hidden>
-<h2>Contas financeiras</h2><button id="newAccount">Nova conta</button><div id="accounts"></div>
-<h2>Categorias</h2><button id="newCategory">Nova categoria</button><div id="categories"></div>
-</section>
-<section id="search" class="tab" hidden>
-<h2>Consultar lançamentos</h2>
+<div class="actions"><h2>Lançamentos</h2><label>Conta<select id="selectedAccount"></select></label></div>
+<details id="filters"><summary>Filtros</summary>
 <form id="searchForm" class="panel">
 <div class="grid" id="searchFields"></div>
 <button>Consultar</button>
 </form>
+</details>
+<section id="search" hidden>
 <div class="actions"><button id="bulkPaid">Liquidar selecionados</button><button id="bulkDelete">Excluir selecionados</button></div>
 <div id="searchResults"></div><div class="actions"><button id="searchPrev">Anterior</button><span id="pageInfo"></span><button id="searchNext">Próxima</button></div>
+</section>
+<div id="entries"></div>
+</section>
+<section id="cardList" class="tab" hidden>
+<h2>Cartões</h2><button id="newCard">Novo cartão</button><div id="cards"></div>
+</section>
+<section id="cardInvoice" class="tab" hidden>
+<button data-tab="home">← Lançamentos</button>
+<div id="invoiceDetails"></div>
+</section>
+<section id="ledger" class="tab" hidden>
+<h2>Contas financeiras</h2><button id="newAccount">Nova conta</button><div id="accounts"></div>
+<h2>Categorias</h2><button id="newCategory">Nova categoria</button><div id="categories"></div>
 </section>
 <section id="reports" class="tab" hidden>
 <h2>Relatórios</h2><form id="reportForm" class="panel"><div class="grid" id="reportFields"></div><button>Gerar relatório</button></form>
