@@ -1,6 +1,7 @@
 target/
 data/
 .env
-.env.neon*
+.env.*
+!.env.example
 .idea/
 *.iml

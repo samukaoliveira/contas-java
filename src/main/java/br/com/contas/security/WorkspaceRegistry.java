@@ -46,6 +46,10 @@ public class WorkspaceRegistry implements AutoCloseable, UserDetailsService {
         if (localUser == null || localUser.isBlank() || localPassword == null || localPassword.isBlank())
             throw new IllegalArgumentException("Usuário ou senha web local vazios.");
         List<SpaceConfig> configured = json.readValue(config, new TypeReference<>() {});
+        if ("org.postgresql.Driver".equals(properties.getDriverClassName()) &&
+                (properties.getUrl() == null || !properties.getUrl().startsWith("jdbc:postgresql://"))) {
+            throw new IllegalArgumentException("Configure DATABASE_URL com uma URL jdbc:postgresql://.");
+        }
         HikariDataSource local = properties.initializeDataSourceBuilder().type(HikariDataSource.class).build();
         sources.put("local", local);
         grantToken("local", "local", localToken);

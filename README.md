@@ -23,26 +23,27 @@ java -jar target/contas-java-0.1.0.jar
 
 No PowerShell, configure `CONTAS_API_TOKEN`, `CONTAS_USERNAME` e `CONTAS_PASSWORD` como variáveis de ambiente. O token mantém a autenticação do app mobile; o navegador usa usuário e senha numa sessão Spring. O banco H2 local fica em `./data/contas.mv.db`. Faça backup com a aplicação parada.
 
-Para PostgreSQL, configure as variáveis e ative o perfil.
+A API lê o arquivo `.env` do diretório de execução. As variáveis de ambiente do processo têm prioridade. Para PostgreSQL, inclua uma única variável de banco no mesmo `.env` das credenciais da aplicação. Informe usuário e senha nos parâmetros da URL JDBC, com caracteres especiais codificados para URL.
 
-```bash
-export CONTAS_DB_URL='jdbc:postgresql://localhost:5432/contas'
-export CONTAS_DB_USER='contas'
-export CONTAS_DB_PASSWORD='sua-senha'
-java -jar target/contas-java-0.1.0.jar --spring.profiles.active=postgres
+```dotenv
+DATABASE_URL=jdbc:postgresql://localhost:5432/contas?user=contas&password=sua_senha
 ```
 
-Use um banco dedicado. Os testes automatizados usam H2.
+Para usar PostgreSQL fora do Docker, ative o perfil com `java -jar target/contas-java-0.1.0.jar --spring.profiles.active=postgres`. Sem esse perfil, a aplicação local continua usando H2.
 
 ## Produção no Neon
 
-A imagem Docker ativa o perfil `postgres`. O processo local fora do Docker continua usando H2 por padrão. A troca para o Neon cria o esquema com Flyway e não importa dados do H2.
+A imagem Docker ativa o perfil `postgres`. O Flyway cria o esquema no banco de destino. Os dados do H2 permanecem no banco local.
 
-Na VPS, substitua o script de atualização da API por [scripts/atualizar-api.sh](scripts/atualizar-api.sh). Ele usa o contêiner existente `snfin-api`, a rede `snfin-network`, a porta local `12000` e o arquivo `/opt/snfin-novo/.env`. Mantenha nesse arquivo as configurações existentes de acesso ao SNFin. Reserve o arquivo `/opt/snfin-novo/.env.neon` para o banco da API. Não o passe ao front.
+1. No painel Neon, abra **Connect**, selecione o banco e o branch desejados e copie a URL JDBC de conexão direta.
+2. Em `/opt/snfin-novo/.env`, mantenha as credenciais de acesso ao SNFin e adicione `DATABASE_URL` em uma única linha, sem aspas. O exemplo abaixo usa a JVM para validar o certificado e o host.
 
-1. No painel Neon, selecione o banco e o branch de destino. Abra **Connect**, desative **Connection pooling** e copie os campos da conexão direta.
-2. Copie o script para `/opt/snfin-novo/atualizar-api.sh`. Execute `bash /opt/snfin-novo/atualizar-api.sh` em um terminal da VPS. Na primeira execução, informe o host, o banco, o usuário e a senha quando solicitados. A senha não aparece na tela.
-3. O script ativa o perfil `postgres`, configura TLS com validação do certificado e do host e verifica a resposta de `/health` e o endereço registrado pelo Flyway. Após o sucesso, guarda `CONTAS_DB_URL`, `CONTAS_DB_USER` e `CONTAS_DB_PASSWORD` em `.env.neon` com permissão `600`. Use o mesmo script nas atualizações seguintes.
+   ```dotenv
+   DATABASE_URL=jdbc:postgresql://ep-exemplo.us-east-2.aws.neon.tech:5432/neondb?user=seu_usuario&password=sua_senha&sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory
+   ```
+
+3. Restrinja o acesso com `chmod 600 /opt/snfin-novo/.env`. Use esse arquivo somente na API. Para o contêiner do front, passe apenas `--env API_UPSTREAM=snfin-api:8080`.
+4. Copie [scripts/atualizar-api.sh](scripts/atualizar-api.sh) para `/opt/snfin-novo/atualizar-api.sh` e execute `bash /opt/snfin-novo/atualizar-api.sh`. O script usa o contêiner existente `snfin-api`, a rede `snfin-network` e a porta local `12000`. Ele verifica a configuração antes de parar a API e depois confere `/health` e o endereço do banco registrado pelo Flyway.
 
 Durante a troca a API fica indisponível por alguns instantes. Em caso de falha, o script tenta reativar o contêiner anterior. Isso não desfaz migrações de esquema já executadas no PostgreSQL. Após o sucesso, o contêiner anterior permanece parado. Confira o nome impresso pelo script antes de fazer qualquer limpeza no Docker.
 
