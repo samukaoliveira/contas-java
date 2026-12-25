@@ -2,6 +2,8 @@
 .github
 .tool-versions
 data
+.env
+.env.*
 target/*-sources.jar
 target/*-javadoc.jar
 target/classes

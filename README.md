@@ -32,7 +32,21 @@ export CONTAS_DB_PASSWORD='sua-senha'
 java -jar target/contas-java-0.1.0.jar --spring.profiles.active=postgres
 ```
 
-Use um banco dedicado. Os testes automatizados usam H2. A validação em um servidor PostgreSQL permanece necessária antes da implantação.
+Use um banco dedicado. Os testes automatizados usam H2.
+
+## Produção no Neon
+
+A imagem Docker ativa o perfil `postgres`. O processo local fora do Docker continua usando H2 por padrão. A troca para o Neon cria o esquema com Flyway e não importa dados do H2.
+
+Na VPS, substitua o script de atualização da API por [scripts/atualizar-api.sh](scripts/atualizar-api.sh). Ele usa o contêiner existente `snfin-api`, a rede `snfin-network`, a porta local `12000` e o arquivo `/opt/snfin-novo/.env`. Mantenha nesse arquivo as configurações existentes de acesso ao SNFin. Reserve o arquivo `/opt/snfin-novo/.env.neon` para o banco da API. Não o passe ao front.
+
+1. No painel Neon, selecione o banco e o branch de destino. Abra **Connect**, desative **Connection pooling** e copie os campos da conexão direta.
+2. Copie o script para `/opt/snfin-novo/atualizar-api.sh`. Execute `bash /opt/snfin-novo/atualizar-api.sh` em um terminal da VPS. Na primeira execução, informe o host, o banco, o usuário e a senha quando solicitados. A senha não aparece na tela.
+3. O script ativa o perfil `postgres`, configura TLS com validação do certificado e do host e verifica a resposta de `/health` e o endereço registrado pelo Flyway. Após o sucesso, guarda `CONTAS_DB_URL`, `CONTAS_DB_USER` e `CONTAS_DB_PASSWORD` em `.env.neon` com permissão `600`. Use o mesmo script nas atualizações seguintes.
+
+Durante a troca a API fica indisponível por alguns instantes. Em caso de falha, o script tenta reativar o contêiner anterior. Isso não desfaz migrações de esquema já executadas no PostgreSQL. Após o sucesso, o contêiner anterior permanece parado. Confira o nome impresso pelo script antes de fazer qualquer limpeza no Docker.
+
+Para testar também o proxy, execute `curl -fsS http://127.0.0.1:13000/health`. Se a porta `12000` responder e a `13000` falhar, confira se o front usa `API_UPSTREAM=snfin-api:8080`.
 
 ## Recursos
 
